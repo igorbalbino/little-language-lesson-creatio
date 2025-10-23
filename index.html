@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Little Language Trainer</title>
+		<style>
+		  body {
+			font-family: "Poppins", sans-serif;
+			background-color: #fffdf7;
+			color: #333;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			padding: 30px;
+		  }
+		  h1 {
+			color: #d4a017;
+			margin-bottom: 20px;
+		  }
+		  .card {
+			background: white;
+			border-radius: 16px;
+			box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+			padding: 25px;
+			width: 100%;
+			max-width: 600px;
+		  }
+		  select, input, button {
+			width: 100%;
+			border-radius: 12px;
+			border: 1px solid #ddd;
+			padding: 10px 15px;
+			margin: 8px 0;
+			font-size: 1em;
+		  }
+		  button {
+			background-color: #ffeb99;
+			border: none;
+			cursor: pointer;
+			font-weight: 600;
+			transition: background 0.3s;
+		  }
+		  button:hover { background-color: #ffe066; }
+		  #output {
+			margin-top: 25px;
+			white-space: pre-wrap;
+			background: #fffbea;
+			border-radius: 12px;
+			padding: 20px;
+			border: 1px solid #f2e5b3;
+		  }
+		</style>
+	</head>
+	<body>
+	  <h1>Little Language Trainer</h1>
+	  <div class="card">
+		<label for="lang">Selecione o idioma:</label>
+		<select id="lang">
+		  <option value="">-- Escolha --</option>
+		  <option value="japonês">Japonês</option>
+		  <option value="grego moderno">Grego</option>
+		  <option value="italiano">Italiano</option>
+		  <option value="inglês">Inglês</option>
+		  <option value="mandarim">Mandarim</option>
+		  <option value="árabe">Árabe</option>
+		</select>
+
+		<label for="theme">Digite um tema:</label>
+		<input id="theme" type="text" placeholder="Ex: comida, tempo, viagem..." />
+
+		<button id="generate">Gerar conteúdo</button>
+
+		<div id="output"></div>
+	  </div>
+
+		<script>
+		  const apiKey = "AIzaSyDIDPcp3FQ4oOMxnU2-ZHvZA2nZCaPtwm4"; // ← insira sua chave aqui
+		  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/learnlm-2.0-flash-experimental:generateContent?key=" + apiKey;
+
+		  async function gerar() {
+			const idioma = document.getElementById("lang").value;
+			const tema = document.getElementById("theme").value.trim();
+			const output = document.getElementById("output");
+
+			if (!idioma || !tema) {
+			  output.textContent = "Por favor, selecione o idioma e digite um tema.";
+			  return;
+			}
+
+			output.textContent = "Gerando conteúdo... aguarde ⏳";
+
+			const prompt = `
+				Você é um professor nativo de "${idioma}".
+				Gere uma resposta no formato:
+				1. 10 palavras relacionadas ao tema "${tema}" ("${idioma}"), mostrando:
+				- a palavra original
+				- sua leitura/pronúncia (furigana, transliteração, etc.)
+				- tradução em português.
+				2. 10 frases usando essas palavras, também com leitura/pronúncia e tradução.
+				3. Uma explicação em português dos conceitos e palavras que podem causar confusão ou ter duplo sentido.
+				Respeite a formatação visual e clareza, para estudo de idiomas sem utilizar tabelas.
+			`;
+
+			try {
+			  const res = await fetch(endpoint, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+				  contents: [{ role: "user", parts: [{ text: prompt }] }]
+				})
+			  });
+
+			  const data = await res.json();
+			  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Nenhuma resposta recebida.";
+			  output.textContent = text;
+			} catch (err) {
+			  console.error(err);
+			  output.textContent = "Erro ao gerar conteúdo. Verifique sua API key ou conexão.";
+			}
+		  }
+
+		  document.getElementById("generate").addEventListener("click", gerar);
+		</script>
+	</body>
+</html>
