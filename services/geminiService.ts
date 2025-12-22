@@ -2,8 +2,10 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { LessonData, ConversationData, AppLanguage } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+//const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || import.meta.env.VITE_API_KEY || '' });
 
+console.log(import.meta.env);
 // Helper to get the full name of the UI language for the prompt
 const getLanguageName = (langCode: AppLanguage): string => {
   const names: Record<AppLanguage, string> = {
